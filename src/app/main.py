@@ -714,14 +714,105 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
         except Exception as e:
             return f"Ошибка: {e}"
     
+        # Создаём полностью светлую белую тему
+    light_theme = gr.themes.Soft(
+        primary_hue="slate",
+        secondary_hue="slate",
+        neutral_hue="slate",
+    ).set(
+        # Основной фон — чистый белый
+        body_background_fill="#FFFFFF",
+        body_background_fill_dark="#FFFFFF",
+        
+        # Поверхности — белые с лёгким оттенком для вторичных элементов
+        background_fill_primary="#FFFFFF",
+        background_fill_primary_dark="#FFFFFF",
+        background_fill_secondary="#FAFAFA",
+        background_fill_secondary_dark="#FAFAFA",
+        
+        # Блоки и карточки — белые
+        block_background_fill="#FFFFFF",
+        block_background_fill_dark="#FFFFFF",
+        block_border_width="1px",
+        block_border_color="#E5E7EB",
+        block_border_color_dark="#E5E7EB",
+        block_radius="12px",
+        
+        # Цвет текста — тёмно-серый для хорошей читаемости
+        body_text_color="#1F2937",
+        body_text_color_dark="#1F2937",
+        body_text_color_subdued="#6B7280",
+        body_text_color_subdued_dark="#6B7280",
+        
+        # # Заголовки
+        # prose_header_text_color="#111827",
+        # prose_header_text_color_dark="#111827",
+        
+        # Кнопки
+        button_primary_background_fill="#3B82F6",  # Синий акцент
+        button_primary_background_fill_hover="#2563EB",
+        button_primary_text_color="#FFFFFF",
+        button_primary_border_color="transparent",
+        # button_primary_border_width="0px",
+        # button_primary_radius="8px",
+        
+        button_secondary_background_fill="#F3F4F6",
+        button_secondary_background_fill_hover="#E5E7EB",
+        button_secondary_text_color="#374151",
+        button_secondary_border_color="#E5E7EB",
+        # button_secondary_border_width="1px",
+        # button_secondary_radius="8px",
+        
+        # Поля ввода
+        input_background_fill="#FFFFFF",
+        input_background_fill_dark="#FFFFFF",
+        input_border_color="#D1D5DB",
+        input_border_color_dark="#D1D5DB",
+        input_border_width="1px",
+        input_radius="8px",
+        input_placeholder_color="#9CA3AF",
+        # input_text_color="#1F2937",
+        
+        # # Выпадающие списки
+        # dropdown_background_fill="#FFFFFF",
+        # dropdown_background_fill_dark="#FFFFFF",
+        # dropdown_border_color="#D1D5DB",
+        # dropdown_radius="8px",
+        
+        # Вкладки (Tabs)
+        # tabs_background_fill="#F9FAFB",
+        # tabs_border_color="#E5E7EB",
+        # tab_background_fill="#FFFFFF",
+        # tab_background_fill_hover="#F3F4F6",
+        # tab_border_color="#E5E7EB",
+        # tab_text_color="#6B7280",
+        # tab_text_color_hover="#374151",
+        # tab_text_color_selected="#3B82F6",
+        
+        # Разделители
+        border_color_primary="#E5E7EB",
+        border_color_primary_dark="#E5E7EB",
+        
+        # Тени — очень лёгкие или отсутствуют
+        shadow_drop="0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        shadow_drop_lg="0 4px 6px -1px rgba(0, 0, 0, 0.05)",
+        block_shadow="none",
+        block_shadow_dark="none",
+        
+        # Отступы
+        block_padding="20px",
+        form_gap_width="16px",
+        layout_gap="16px",
+    )
+    
     # Создание интерфейса
-    with gr.Blocks(title="SDLC Automation Tool") as interface:
-        gr.Markdown("# 🛠️ SDLC Automation Tool")
+    with gr.Blocks(title="SDLC Automation Tool",theme=light_theme) as interface:
+        gr.Markdown("#  SDLC Automation Tool")
         gr.Markdown("Автоматизация текстовых процессов управления жизненным циклом ПО")
         
         with gr.Tabs():
             # Вкладка: Документация
-            with gr.TabItem("📄 Генерация документации"):
+            with gr.TabItem("Генерация документации"):
                 with gr.Row():
                     with gr.Column():
                         code_input = gr.Textbox(
@@ -749,7 +840,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
                 )
             
             # Вкладка: Анализ требований
-            with gr.TabItem("📋 Анализ требований"):
+            with gr.TabItem("Анализ требований"):
                 with gr.Row():
                     with gr.Column():
                         req_input = gr.Textbox(
@@ -772,7 +863,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
                 )
             
             # Вкладка: Тест-кейсы
-            with gr.TabItem("🧪 Генерация тестов"):
+            with gr.TabItem("Генерация тестов"):
                 with gr.Row():
                     with gr.Column():
                         feature_input = gr.Textbox(
@@ -800,7 +891,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
                 )
             
             # Вкладка: База знани��
-            with gr.TabItem("🔍 База знаний (RAG)"):
+            with gr.TabItem("База знаний (RAG)"):
                 with gr.Row():
                     with gr.Column():
                         question_input = gr.Textbox(
@@ -820,7 +911,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
                 )
         
         gr.Markdown("---")
-        gr.Markdown("*Разработано в рамках ВКР: 'Разработка ПО для автоматизации текстовых процессов управления жизненным циклом ПО'*")
+        gr.Markdown("*Разработано в рамках ВКР: 'Разработка программного обеспечения для автоматизации текстовых процессов управления жизненным циклом программного обеспечения'*")
     
     print(f"Запуск веб-интерфейса на http://{host}:{port}")
     interface.launch(server_name=host, server_port=port)
