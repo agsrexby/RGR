@@ -18,14 +18,13 @@ try:
         DocumentFormat, GOSTSettings
     )
 except ImportError:
-    # Для запуска как standalone
     sys.path.insert(0, str(Path(__file__).parent.parent.parent))
     from src.core.llm_service import LLMService
-    from src.core.rag_engine import RAGEngine, RAGPipeline, Document
-    from src.generators.document_generator import (
-        DocumentGenerator, DocumentMetadata, DocumentSection,
-        DocumentFormat, GOSTSettings
-    )
+    # from src.core.rag_engine import RAGEngine, RAGPipeline, Document
+    # from src.generators.document_generator import (
+    #     DocumentGenerator, DocumentMetadata, DocumentSection,
+    #     DocumentFormat, GOSTSettings
+    # )
 
 
 class SDLCAutomationApp:
@@ -55,21 +54,33 @@ class SDLCAutomationApp:
         if self._initialized:
             return
         
+        # Инициализация LLM и RAG
         try:
             self.llm_service = LLMService()
+        except Exception as e:
+            print(f"Предупреждение: не удалось инициализировать LLM: {e}")
+            self.llm_service = None
+
+        try:
             self.rag_engine = RAGEngine(
                 persist_directory=str(self.data_dir / "chromadb")
             )
-            self.rag_pipeline = RAGPipeline(self.rag_engine, self.llm_service)
+            if self.llm_service:
+                self.rag_pipeline = RAGPipeline(self.rag_engine, self.llm_service)
+        except Exception as e:
+            print(f"Предупреждение: не удалось инициализировать RAG: {e}")
+            self.rag_engine = None
+            self.rag_pipeline = None
+
+        try:
             self.doc_generator = DocumentGenerator(
                 llm_service=self.llm_service
             )
-            self._initialized = True
         except Exception as e:
-            print(f"Предупреждение: не удалось инициализировать LLM сервисы: {e}")
-            print("Некоторые функции будут недоступны.")
-            self.doc_generator = DocumentGenerator()
-            self._initialized = True
+            print(f"Предупреждение: не удалось инициализировать DocumentGenerator: {e}")
+            self.doc_generator = None
+
+        self._initialized = True
     
     def generate_documentation(
         self,
@@ -451,7 +462,7 @@ def create_cli_parser() -> argparse.ArgumentParser:
     """Создание парсера CLI аргументов."""
     parser = argparse.ArgumentParser(
         prog="sdlc-automation",
-        description="Автоматизация текстовых процессов управления жизненным циклом ПО",
+        description="Автоматизация процессов документирования ПО",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Примеры использования:
@@ -808,7 +819,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
     # Создание интерфейса
     with gr.Blocks(title="SDLC Automation Tool",theme=light_theme) as interface:
         gr.Markdown("#  SDLC Automation Tool")
-        gr.Markdown("Автоматизация текстовых процессов управления жизненным циклом ПО")
+        gr.Markdown("Автоматизация процессов документирования ПО")
         
         with gr.Tabs():
             # Вкладка: Документация
@@ -911,7 +922,7 @@ def run_web_interface(host: str, port: int, app: SDLCAutomationApp):
                 )
         
         gr.Markdown("---")
-        gr.Markdown("*Разработано в рамках ВКР: 'Разработка программного обеспечения для автоматизации текстовых процессов управления жизненным циклом программного обеспечения'*")
+        gr.Markdown("*Разработано в рамках ВКР: 'Разработка программного обеспечения для автоматизации процессов документирования в жизненном цикле программного продукта'*")
     
     print(f"Запуск веб-интерфейса на http://{host}:{port}")
     interface.launch(server_name=host, server_port=port)
